@@ -2,8 +2,8 @@ name: Keep Supabase awake
 
 on:
   schedule:
-    - cron: "0 9 * * *"   # every day at 09:00 UTC
-  workflow_dispatch:       # adds a "Run workflow" button so you can test it
+    - cron: "0 9,21 * * *"   # twice a day, 09:00 and 21:00 UTC
+  workflow_dispatch:
 
 permissions: {}
 
@@ -13,7 +13,10 @@ jobs:
     steps:
       - name: Ping Supabase
         run: |
-          curl --fail --silent --show-error \
-            "${{ secrets.SUPABASE_URL }}/rest/v1/keep_alive?select=id&limit=1" \
-            -H "apikey: ${{ secrets.SUPABASE_KEY }}"
+          curl --fail --silent --show-error -X POST \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/keep_alive_ping" \
+            -H "apikey: ${{ secrets.SUPABASE_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{}'
+          echo
           echo "Supabase pinged successfully"
